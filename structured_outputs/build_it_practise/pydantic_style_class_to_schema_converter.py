@@ -2,7 +2,7 @@
 class SchemaField :
 
     #constructor - assigning starting values to the newly created objects
-    def __init__(self, field_type, required=True, default=None, enum=None, minimum=None, maximum=None, items=None, properties=True):
+    def __init__(self, field_type, required=True, default=None, enum=None, minimum=None, maximum=None, items=None, properties=True, allowNone=False, description=None):
         self.field_type = field_type
         self.required = required
         self.default = default
@@ -11,6 +11,8 @@ class SchemaField :
         self.maximum = maximum
         self.properties = properties
         self.items = items
+        self.allowNone = allowNone
+        self.description = description
 
 # creating schema object
 def python_type_to_schema(field) :
@@ -25,9 +27,14 @@ def python_type_to_schema(field) :
 
     #initialize schema to empty object - this will be generated schema at the end
     schema = {}
+    schema_anyOf = {}
+    anyOf = []
 
     if field.field_type in type_map :
         schema["type"] = type_map[field.field_type]
+        if(field.field_type == "string") and (field.enum):
+            schema["enum"] = field.enum
+            
     elif field.field_type == list :
         schema["type"] = "array"
         if field.items is not None :
@@ -39,17 +46,27 @@ def python_type_to_schema(field) :
     else : #without this if any type that doesn't match above conditions passes through and schema stays {}
         raise ValueError(f"unsupported type {field.field_type}")
 
-    if field.enum :
+    if field.enum:
         schema["enum"] = field.enum
-    if field.minimum is not None : 
+    if field.minimum is not None: 
         schema["minimum"] = field.minimum
-    if field.maximum is not None : 
+    if field.maximum is not None: 
         schema["maximum"] = field.maximum
-    
+    if field.description is not None: 
+        schema["description"] = field.description   
+
+    if field.allowNone == True :
+       anyOf.append({"type" : "null"})
+       anyOf.append(schema)
+       schema_anyOf["anyOf"] = anyOf
+       #print(schema_anyOf)
+       return schema_anyOf
+
+
 
     return schema
 
-def model_to_schema(name, fields) : 
+def model_to_schema(name, fields, additionalProperties = True) : 
     properties = {}
     required = []
 
@@ -57,12 +74,13 @@ def model_to_schema(name, fields) :
         properties[field_name] = python_type_to_schema(field)
 
 
-        if field.required :
+        if field.required:
             required.append(field_name)
 
 
     return {
         "type" : "object",
         "properties" : properties,
-        "required" : required
+        "required" : required,
+        "additionalProperties" : True if additionalProperties == True else False
     }

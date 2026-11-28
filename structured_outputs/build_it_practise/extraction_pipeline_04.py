@@ -19,6 +19,50 @@ def simulate_llm_extraction(text, schema, attempt) :
 
     return '{"product": "Unknown", "price": 0, "in_stock": false}'
 
+def llm_call(text, schema, attempt): 
+    
+    """ from openai import OpenAI
+    
+    client = OpenAI(
+        base_url="https://integrate.api.nvidia.com/v1",
+        api_key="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"
+    )
+    
+
+    completion = client.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        messages=[{"role":"user","content":"Which number is larger, 9.11 or 9.8?"}],
+        temperature=0.7,
+        top_p=1
+    )
+
+    reasoning = getattr(completion.choices[0].message, "reasoning_content", None)
+    if reasoning:
+        print(reasoning)
+    print(completion.choices[0].message.content) """
+
+    from google import genai
+
+    client = genai.Client(api_key='')
+
+    interaction = client.interactions.create(
+        model="gemini-4-argon",
+        input=text,
+        response_format={
+            "type": "text",
+            "mime_type": "application/json",
+            "schema" : schema
+        }
+    )
+
+    recipe = schema(interaction.output_text)
+    print(recipe)
+
+    
+
+
+
+
 
 
 
@@ -27,7 +71,8 @@ def simulate_llm_extraction(text, schema, attempt) :
 def extract_with_retry(text, schema, max_retries = 3) :
     # print(schema)
     for attempt in range(max_retries) :
-        raw = simulate_llm_extraction(text, schema, attempt)
+        #raw = simulate_llm_extraction(text, schema, attempt)
+        raw = llm_call(text, schema, attempt)
         #print(f"LLM Output {raw}")
 
         #load the output and check if it is JSON

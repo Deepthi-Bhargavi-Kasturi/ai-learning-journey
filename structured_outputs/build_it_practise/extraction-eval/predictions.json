@@ -1,0 +1,146 @@
+[
+    {
+        "id": "product-001",
+        "prediction": {
+            "name": "ISDIN Fotoprotector Fusion Water Magic Color SPF 50",
+            "brand": "ISDIN",
+            "dimensions": null,
+            "original_price": null,
+            "listed_price": null,
+            "currency": null,
+            "color": null,
+            "weight": 52,
+            "weight_unit": "g",
+            "material": null,
+            "warranty_months": null,
+            "categories": [
+                "Sunscreen",
+                "Facial Sunscreen",
+                "Skincare"
+            ],
+            "features": [
+                "Next-generation tinted facial sunscreen",
+                "Ultralight, water-based texture",
+                "Absorbs instantly without greasy residue",
+                "SPF 50 and PA++++ broad-spectrum protection",
+                "Enriched with Hyaluronic Acid for deep, lasting hydration",
+                "Universal medium tint that blurs imperfections and evens skin tone",
+                "Oil-free, non-comedogenic, hypoallergenic, and fragrance-free",
+                "Safe-Eye Tech prevents stinging around the eyes",
+                "Suitable for all skin types, including sensitive, oily, or acne-prone skin",
+                "50 ml tube, travel-friendly"
+            ]
+        }
+    },
+    {
+        "id": "product-002",
+        "prediction": {
+            "name": "Apple 2026 MacBook Neo 13",
+            "brand": "Apple",
+            "dimensions": null,
+            "original_price": null,
+            "listed_price": null,
+            "currency": null,
+            "color": [
+                "silver",
+                "blush",
+                "citrus",
+                "indigo"
+            ],
+            "weight": 1.22,
+            "weight_unit": "kg",
+            "material": "aluminium",
+            "warranty_months": null,
+            "categories": [
+                "Laptop"
+            ],
+            "features": [
+                "sleek, lightweight laptop",
+                "A18 Pro chip",
+                "stunning 33.02 cm (13″) Liquid Retina display",
+                "2408×1506 resolution",
+                "500 nits of brightness",
+                "8GB DDR5 unified memory",
+                "256GB SSD storage",
+                "1080p FaceTime HD camera",
+                "up to 16 hours of battery life"
+            ]
+        }
+    },
+    {
+        "id": "product-003",
+        "prediction": {
+            "name": "Bose NEW QuietComfort Wireless Noise Cancelling Headphones",
+            "brand": "Bose",
+            "dimensions": null,
+            "original_price": 1999,
+            "listed_price": 1499,
+            "currency": "Rupees",
+            "color": [
+                "black",
+                "white",
+                "petal pink"
+            ],
+            "weight": 238,
+            "weight_unit": "lb",
+            "material": null,
+            "warranty_months": 12,
+            "categories": [
+                "earphones"
+            ],
+            "features": [
+                "Active noise cancellation",
+                "Quiet Mode and Aware Mode",
+                "High-fidelity audio",
+                "Adjustable EQ for bass, mid-range, and treble",
+                "Up to 24 hours of battery life",
+                "15-minute charge adds 2.5 hours of playback",
+                "Plush earcup cushions",
+                "Padded headband",
+                "Bluetooth 5.0",
+                "10-metre Bluetooth range",
+                "Multi-device connectivity"
+            ]
+        }
+    },
+     {
+        "id": "product-004",
+        "prediction": {
+            "name": "Bose NEW QuietComfort Wireless Noise Cancelling Headphones",
+            "brand": "Bose",
+            "dimensions": null,
+            "original_price": 1999,
+            "listed_price": 1499,
+            "currency": "Rupees",
+            "color": [
+                "black",
+                "white",
+                "petal pink"
+            ],
+            "weight": 238,
+            "weight_unit": "g",
+            "material": null,
+            "warranty_months": 12,
+            "categories": [
+                
+                "Over-Ear Headphones",
+                "Bluetooth Headphones",
+                "Audio",
+                "Electronics"
+            ],
+            "features": [
+                "Sold by TechMart",
+                "Legendary active noise cancellation (Quiet Mode and Aware Mode)",
+                "High-fidelity audio with adjustable EQ (bass, mid-range, treble)",
+                "Up to 24 hours of battery life",
+                "Quick 15-minute charge adds 2.5 hours of playback",
+                "Shipping weight 300 g",
+                "Plush earcup cushions and padded headband for all-day comfort",
+                "Bluetooth 5.0 with a 10-metre range",
+                "Multi-device connectivity",
+                "Available in seven colours",
+                "30 days returns accepted"
+            ]
+        }
+    }
+]

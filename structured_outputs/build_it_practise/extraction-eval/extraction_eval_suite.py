@@ -16,7 +16,7 @@ import re
 #from anthropic import Anthropic
 
 
-print("\n ----- Pydantic ----- \n")
+print("\n ----- Generating Schema using Pydantic ----- \n")
 
 from pydantic import BaseModel, Field
 
@@ -77,7 +77,7 @@ def comparison(expected, predicted):
     return F1
 
 def generateProductSchema():
-    print("\n ----- Generate Product Schema ----- \n")
+    print("\n ----- Generate Product Schema using custom code ----- \n")
     category_items_field = SchemaField(str, enum=['Headphones', "Sunscreen", "Laptop"])
     items_field = SchemaField(str)
     
@@ -110,12 +110,13 @@ def testTypeCompliance(predictionExp, generated_product_schema, testId, violatio
     errors = validate_schema(predictionExp, generated_product_schema)
 
     if errors and len(errors) > 0:
-        vfCnt = 0
         print(f" Schema Validation errors -- {errors}")
-        for err in errors:
-            match = re.findall(r"key=([a-z_]+):.+", err)
-            vfCnt+=1
-            violationsByField[match[0]] = vfCnt
+        for field in {re.findall(r"key=([A-Za-z_]+):", err)[0] for err in errors}:
+            violationsByField[field] = violationsByField.get(field, 0) + 1
+        # for err in errors:
+        #     match = re.findall(r"key=([a-z_]+):.+", err)
+        #     vfCnt+=1
+        #     violationsByField[match[0]] = vfCnt
         nonCompliant = testId
     else:
         print("No Type Compliance Issue")
@@ -130,14 +131,14 @@ def testTypeCompliance(predictionExp, generated_product_schema, testId, violatio
     }
 
 
-def testFieldLevelAccuracy(testExp, testId, predictionExp, exactFieldMatches, overallResult, fieldLvlMatchExp):
+def testFieldLevelAccuracy(testExp, testId, predictionExp, overallResult):
     print(f"----- Field Level Accuracy and exact match {testId}-----")
     #How may fields were right out of total
     count = 0
     actual = []
-    exactMatchRes = 0
+    # exactMatchRes = 0
     for key in testExp:
-        fieldLvlMatchExp.append(True)
+        # fieldLvlMatchExp.append(True)
         result = False
 
         # if key not in predictionExp:
@@ -153,9 +154,14 @@ def testFieldLevelAccuracy(testExp, testId, predictionExp, exactFieldMatches, ov
             res = 1.0 if testExp.get(key) == predictionExp.get(key) else 0.0
             
 
-        if not res:
-            print(f" for {key} exp: {testExp.get(key)} actual: {predictionExp.get(key,'MISSING')}")
-        elif res >= 1:
+        # if not res:
+        #     print(f" for {key} exp: {testExp.get(key)} actual: {predictionExp.get(key,'MISSING')}")
+        # elif res >= 1:
+        #     count += 1
+
+        if res < 1:
+            print(f" for {key} exp: {testExp.get(key)} actual: {predictionExp.get(key,'MISSING')} (score:{res:.2f})")
+        else:
             count += 1
         
 
@@ -166,7 +172,6 @@ def testFieldLevelAccuracy(testExp, testId, predictionExp, exactFieldMatches, ov
         else:
             overallResult.get(key).append(res)
         
-    #print(exactFieldMatches)
     #exactMatchRes = accuracy_score(fieldLvlMatchExp, actual)
     exactMatchRes = sum(actual)/len(actual)
     print(f"{'Product ID':<45} : {"Field accuracy":<25} {"Perfect Records":<25} {"Exact Match":<5}")
@@ -213,8 +218,8 @@ def run_eval():
         print(f"Warning: predictions with no test case {sorted(extra)}")
 
     for case_id, case in testsDict.items():
-        exactFieldMatches = 0
-        print(f"Entry {case_id}: {case}")
+
+        #print(f"Entry {case_id}: {case}")
 
         pred = precitionsDict.get(case_id)
         # if pred is None:
@@ -224,7 +229,7 @@ def run_eval():
             #An empty predictionExp makes every field wrong automatically
             predictionExp = {}
         else:
-            predictionExp = pred.get('prediction')
+            predictionExp = pred.get('prediction') or {}
 
 
         # print("Prediction Entry")
@@ -245,10 +250,11 @@ def run_eval():
         compliantPredictions = complianceResult.get("Compliant Predictions")
 
 
-        exactMatchCnt += 1 if testFieldLevelAccuracy(testExp,testId, predictionExp, exactFieldMatches, overallResult, fieldLvlMatchExp) == True else 0
+        exactMatchCnt += 1 if testFieldLevelAccuracy(testExp,testId, predictionExp, overallResult) == True else 0
 
-    
-    
+
+    print(f"="*80)
+    print(f"Compliance Report")
     print(f"Overall Exact Match: {exactMatchCnt}/{len(testsDict)}")
 
 
@@ -261,7 +267,7 @@ def run_eval():
                     
    #print(overallResult)
     fieldsHardToExtract = {}
-    fieldsHardToExtract2 = []
+   
     print(f"="*80)
     print(f"{'Key':<45} : {"Score"}")
     print(f"="*80)
@@ -272,7 +278,7 @@ def run_eval():
         #     fieldsHardToExtract.append(item)
 
         fieldsHardToExtract[item] = result
-        fieldsHardToExtract2.append(result)
+       
 
         print(f"{item:<45} : {result}")
     #print(fieldsHardToExtract)
@@ -286,15 +292,15 @@ def run_eval():
 #Pydantic model implementation
 def extraction_pipeline():
 
-    print("\n ----- Make a call to LLM via API ----- \n")
+    #print("\n ----- Make a call to LLM via API ----- \n")
     load_dotenv()
     
 
-    products = [
-        "The Bose NEW QuietComfort Wireless Noise Cancelling Headphones sold by TechMart, are premium over-ear Bluetooth headphones featuring legendary active noise cancellation that lets you switch between Quiet Mode (full ANC) and Aware Mode (ambient sound). They deliver high-fidelity audio with an adjustable EQ for personalised bass, mid-range, and treble control, backed by up to 24 hours of battery life and a quick 15-minute charge that adds 2.5 hours of playback. Weighing just 238 g with shipping weight 300 g, they come with plush earcup cushions and a padded headband for all-day comfort, Bluetooth 5.0 with a 10-metre range, and multi-device connectivity — available in seven colours including Black, White, and Petal Pink. It comes with one year warranty. Returns accepted for 30 days. It is priced originally ₹1,999, now ₹1,499.",
-        "The Apple 2026 MacBook Neo 13″ is a sleek, lightweight laptop powered by the A18 Pro chip built for AI and Apple Intelligence, packed into a durable aluminium body available in four vibrant colours — Silver, Blush, Citrus, and Indigo. It features a stunning 33.02 cm (13″) Liquid Retina display with a 2408×1506 resolution, up to 500 nits of brightness, and support for a billion colours, paired with 8GB DDR5 unified memory, 256GB SSD storage, and a 1080p FaceTime HD camera. Weighing just 1.22 kg and offering up to 16 hours of battery life, it's designed for students and everyday users who need all-day performance without compromise. Black laptop. Also available in silver.",
-        "The ISDIN Fotoprotector Fusion Water Magic Color SPF 50 is a next-generation tinted facial sunscreen from the Spanish skincare brand ISDIN, designed for those who want sun protection and a natural, radiant finish in a single step. Formulated with an ultralight, water-based texture, it absorbs instantly into the skin without leaving any greasy residue — making it ideal for everyday use, even on oily or acne-prone skin. With SPF 50 and PA++++ broad-spectrum protection, it shields against both UVA and UVB rays to prevent sunburn, dark spots, hyperpigmentation, and premature ageing. The formula is enriched with Hyaluronic Acid for deep, lasting hydration and features a universal medium tint that blurs imperfections and evens out the skin tone for a healthy 'no-makeup' look. It is oil-free, non-comedogenic, hypoallergenic, and fragrance-free, with Safe-Eye Tech that ensures no stinging around the eyes — making it suitable for all skin types, including sensitive skin. Weighing just 52 g and available in a 50 ml tube, it's a travel-friendly everyday essential that beautifully replaces both your moisturiser and foundation."
-    ]
+    # products = [
+    #     "The Bose NEW QuietComfort Wireless Noise Cancelling Headphones sold by TechMart, are premium over-ear Bluetooth headphones featuring legendary active noise cancellation that lets you switch between Quiet Mode (full ANC) and Aware Mode (ambient sound). They deliver high-fidelity audio with an adjustable EQ for personalised bass, mid-range, and treble control, backed by up to 24 hours of battery life and a quick 15-minute charge that adds 2.5 hours of playback. Weighing just 238 g with shipping weight 300 g, they come with plush earcup cushions and a padded headband for all-day comfort, Bluetooth 5.0 with a 10-metre range, and multi-device connectivity — available in seven colours including Black, White, and Petal Pink. It comes with one year warranty. Returns accepted for 30 days. It is priced originally ₹1,999, now ₹1,499.",
+    #     "The Apple 2026 MacBook Neo 13″ is a sleek, lightweight laptop powered by the A18 Pro chip built for AI and Apple Intelligence, packed into a durable aluminium body available in four vibrant colours — Silver, Blush, Citrus, and Indigo. It features a stunning 33.02 cm (13″) Liquid Retina display with a 2408×1506 resolution, up to 500 nits of brightness, and support for a billion colours, paired with 8GB DDR5 unified memory, 256GB SSD storage, and a 1080p FaceTime HD camera. Weighing just 1.22 kg and offering up to 16 hours of battery life, it's designed for students and everyday users who need all-day performance without compromise. Black laptop. Also available in silver.",
+    #     "The ISDIN Fotoprotector Fusion Water Magic Color SPF 50 is a next-generation tinted facial sunscreen from the Spanish skincare brand ISDIN, designed for those who want sun protection and a natural, radiant finish in a single step. Formulated with an ultralight, water-based texture, it absorbs instantly into the skin without leaving any greasy residue — making it ideal for everyday use, even on oily or acne-prone skin. With SPF 50 and PA++++ broad-spectrum protection, it shields against both UVA and UVB rays to prevent sunburn, dark spots, hyperpigmentation, and premature ageing. The formula is enriched with Hyaluronic Acid for deep, lasting hydration and features a universal medium tint that blurs imperfections and evens out the skin tone for a healthy 'no-makeup' look. It is oil-free, non-comedogenic, hypoallergenic, and fragrance-free, with Safe-Eye Tech that ensures no stinging around the eyes — making it suitable for all skin types, including sensitive skin. Weighing just 52 g and available in a 50 ml tube, it's a travel-friendly everyday essential that beautifully replaces both your moisturiser and foundation."
+    # ]
 
     run_eval()
     #response = ''
@@ -355,23 +361,34 @@ def extraction_pipeline():
 
         # print(response)
 
+def calculateConfidenceScore():
+
+    #fetching current folder
+    script_folder = Path(__file__).parent
+    print(f"Current Folder {script_folder}")
+
+    #load all 3 predictions
+    predictionFilesFolder = script_folder / "predictions"
+    test_cases = script_folder / "test_cases.json"
+
+    testCaseObj = test_cases.read_text()
+
+    for pred_file_path in predictionFilesFolder.iterdir():
+
+        predDataObj = json.loads(pred_file_path.read_text())
+        print(predDataObj)
+        predData = predDataObj[0]['prediction']
+        print(predData)
+
+
+            
+
+
+
         
-    
-        
-
-
-
-
-    
-
-
-        
-
-
-
-
 if __name__ == "__main__":
-    extraction_pipeline()
+    #extraction_pipeline()
+    calculateConfidenceScore()
 
 
 

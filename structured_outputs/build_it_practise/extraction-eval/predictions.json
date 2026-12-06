@@ -51,6 +51,7 @@
             "weight_unit": "kg",
             "material": "aluminium",
             "warranty_months": null,
+            "Quality" : null,
             "categories": [
                 "Laptop"
             ],

@@ -200,3 +200,15 @@ Model generated output:
   ]
 }
 ```
+
+type-compliance result measures "model asked politely for JSON", not "model constrained to a schema".
+
+
+# Exercise 5
+
+- When it's a list and you are using get
+  predData = predDataObj.get('prediction')
+  AttributeError: 'list' object has no attribute 'get'
+
+  predData = predDataObj[0]['prediction']
+

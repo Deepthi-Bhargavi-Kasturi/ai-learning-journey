@@ -1,4 +1,6 @@
 
+from collections import Counter, defaultdict
+
 from pydantic_style_class_to_schema_converter import SchemaField, model_to_schema
 from json_schema_validator import validate_schema
 
@@ -231,11 +233,6 @@ def run_eval():
         else:
             predictionExp = pred.get('prediction') or {}
 
-
-        # print("Prediction Entry")
-        #print(pred)
-        #for id, item in precitionsDict.items():
-    
         
         expected.append(True)
                 
@@ -251,6 +248,11 @@ def run_eval():
 
 
         exactMatchCnt += 1 if testFieldLevelAccuracy(testExp,testId, predictionExp, overallResult) == True else 0
+        print("dsjfhsdjgfjsdgf")
+        print(overallResult)
+
+        #confidence-score
+
 
 
     print(f"="*80)
@@ -369,16 +371,121 @@ def calculateConfidenceScore():
 
     #load all 3 predictions
     predictionFilesFolder = script_folder / "predictions"
-    test_cases = script_folder / "test_cases.json"
+    testDataFolder = script_folder / "test_cases.json"
+    testsObj = json.loads(testDataFolder.read_text())
 
-    testCaseObj = test_cases.read_text()
+    testsDict = index_by_id(testsObj, "Tests")
 
+    
+    count = 1
+
+    confidence_scores = defaultdict(dict)
     for pred_file_path in predictionFilesFolder.iterdir():
+        grouped_keys = defaultdict(list)
+        print(f" {count} EXTRACTION")
+        count+=1
+
+        extract_consistency = {}
 
         predDataObj = json.loads(pred_file_path.read_text())
-        print(predDataObj)
-        predData = predDataObj[0]['prediction']
-        print(predData)
+        #print(predDataObj[0])
+        
+        
+        for case in predDataObj:
+            pred = case.get('prediction')
+            print(f"LOG case in predDataObj for: {pred} id: {case.get("id")}")
+
+
+            for key, value in pred.items():
+                print(f"{key}: {value}")
+                val = ''
+                if value is not None and type(value) == str:
+                    val = value.strip().lower()
+                val = value
+                grouped_keys[key].append(val)
+            
+        confidence_score = defaultdict(int)
+        for key, items in grouped_keys.items():
+        
+            #print(f"LOG for grouped_keys: {items}")
+          
+        
+            if type(items[0]) is list:
+               
+                # sets = [{item  for item in eachListItem} for eachListItem in items]
+                # print(sets)
+                # common_to_all = set.intersection(*sets)
+                # all_unique = set.union(*sets)
+                # print(common_to_all)
+                # print(all_unique)
+                # confidence_score[key] = confidence_score[key]  + round(len(common_to_all)/len(all_unique),2)
+                data = [tuple(sorted(eachListItem)) for eachListItem in items]
+                #print(data)
+                bestVal, count = Counter(data).most_common(1)[0]
+                #print(bestVal)
+                #print(count)
+                confidence_score[key] = confidence_score[key] + round(count/3, 2)
+                continue
+            #print(Counter(items).most_common(1))
+            best_val, count = Counter(items).most_common(1)[0]
+            #print(best_val)
+            confidence_score[key] = confidence_score[key] + round(count/3, 2)
+        #print(confidence_score)
+        caseId = case.get("id")
+        confidence_scores[caseId] = confidence_score
+
+    print("Confidence Scores:::")
+    print(confidence_scores)
+
+    #flag for review
+    # forReview = defaultdict(int)
+    # for key, value in confidence_scores.items():
+    #     print(f"Product {key}")
+
+    #     for key2, val2 in value.items():
+    #         if val2 < 0.5:
+
+
+
+
+
+        
+
+
+            
+
+        # for case_id, case in testsDict.items():
+        #     print(f"{case_id} {case}")
+        #     testDataObj = case.get('expected')
+        #     predObj = precitionsDict.get(case_id)
+        #     predData = predObj.get('prediction')
+        #     print("dsjfhgsjhdgfhsjdgfhj")
+        #     print(predData)
+
+        #     for key in testDataObj:
+            
+        #         if key not in predData:
+        #             res = 0.0
+        #             print(f"Missing 'prediction' key {key} in prediction {predData}")
+        #         # elif isinstance(predData.get(key),list):
+        #         #     res = comparison(testDataObj.get(key), predData.get(key))
+        #         else:
+        #             res = 1.0 if testDataObj.get(key) == predData.get(key) else 0.0
+
+        #         if extract_consistency.get(key, None) is None:
+        #             extract_consistency[key] = res
+        #         else:
+        #             tmp = extract_consistency[key]
+        #             extract_consistency[key] = tmp + res
+
+        #     print("kjghfdijghdkjfhg")
+        #     print(extract_consistency)
+
+
+
+
+
+
 
 
             
@@ -387,7 +494,7 @@ def calculateConfidenceScore():
 
         
 if __name__ == "__main__":
-    #extraction_pipeline()
+    extraction_pipeline()
     calculateConfidenceScore()
 
 
